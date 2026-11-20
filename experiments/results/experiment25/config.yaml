@@ -1,0 +1,32 @@
+experiment_id: experiment25
+output_dir: experiments/results/experiment25   # relative to the repository root; one subfolder per uniform_mode
+
+# Experiment 25: timing cost of the extra band-126 refinement table (H1/T1+2, Experiment 24 part 2)
+# against H1/T2 and Classical. Same timing method as Experiment 21 (harness copied from it).
+#   inline:       the Philox PRNG runs inside the timed loop (full cost of a sample, as 21a)
+#   precomputed:  Philox blocks generated before timing, same stream (sampler's own work, as 21b)
+uniform_modes: [inline, precomputed]
+configurations:
+  - {config_id: classical_philox_fast_N128, variant: classical_philox_fast, N: 128}
+  - {config_id: trap1_N128_H1_T2, variant: trapezoid_1call, N: 128, H: 1, T: 2}               # as in Experiment 21
+  - {config_id: trap_split_N128_H1_T1+2_m8, variant: trapezoid_split_1call, N: 128, H: 1, T: 2, M: 8}
+  - {config_id: trap_split_N128_H1_T2_m0, variant: trapezoid_split_1call, N: 128, H: 1, T: 2, M: 0}  # control: split code, split off
+samples: 33554432                  # 2^25 timed samples per repetition (as Experiment 21)
+warmup: 100000                     # per repetition, outside timing; the stream is reset afterwards
+
+performance:
+  seeds: [1, 2, 3, 4, 5]
+  repetitions: 3                   # timings per configuration and seed, each its own process
+  cpu: 7
+  require_isolation: true
+  require_boost: 0
+  require_governor: performance
+  require_max_khz: 3200000         # 3.2 GHz with boost off
+  shuffle_seed: 2026               # process order is shuffled (deterministically)
+  estimated_process_s: 1.0
+
+check:                             # correctness of the split sampler, run before timing (any CPU)
+  seeds: 5
+  blocks: 16777216                 # 2^24 per seed: split off == original sampler, bit for bit
+  hist_samples: 1073741824         # 2^30 samples for the histogram against the exact law
+  exact_bins: experiments/results/experiment24/split_tail/bins_0p1.csv

@@ -1,0 +1,108 @@
+{
+  "sessions": [
+    {
+      "start": {
+        "utc": "2026-11-20T18:06:16.418644+00:00",
+        "boost": "0",
+        "governor": "performance",
+        "scaling_max_khz": "3200000",
+        "isolated": "7",
+        "loadavg": "0.14 0.29 0.25 2/655 123149",
+        "kernel_cmdline": "BOOT_IMAGE=/boot/vmlinuz-5.15.0-198-generic root=UUID=44c9819c-255e-4b5b-8723-c622290b92d2 ro quiet splash isolcpus=domain,managed_irq,7 irqaffinity=0-6",
+        "temperatures": {
+          "Tctl": "+46.0\u00b0C",
+          "Tdie": "+36.0\u00b0C"
+        }
+      },
+      "git_commit": "78542165e343d7359f3af016f80e0127b2192043",
+      "git_dirty_files": 24,
+      "end": {
+        "utc": "2026-11-20T18:07:50.693501+00:00",
+        "boost": "0",
+        "governor": "performance",
+        "scaling_max_khz": "3200000",
+        "isolated": "7",
+        "loadavg": "1.32 0.63 0.38 1/659 123336",
+        "kernel_cmdline": "BOOT_IMAGE=/boot/vmlinuz-5.15.0-198-generic root=UUID=44c9819c-255e-4b5b-8723-c622290b92d2 ro quiet splash isolcpus=domain,managed_irq,7 irqaffinity=0-6",
+        "temperatures": {
+          "Tctl": "+48.6\u00b0C",
+          "Tdie": "+38.6\u00b0C"
+        }
+      },
+      "elapsed_s": 94.20905004799715,
+      "failed": 0
+    }
+  ],
+  "experiment_id": "experiment25",
+  "build_commands": {
+    "inline": "gcc -std=c11 -Wall -Wextra -pedantic -O2 -I /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/experiments/experiment25_bench.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_basic_xoshiro256plus.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/xoshiro256plus.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_basic_philox.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_trapezoid_philox.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_trapezoid_split.c -o /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/experiments/results/experiment25/bin/experiment25_bench_inline -lm",
+    "precomputed": "gcc -std=c11 -Wall -Wextra -pedantic -O2 -I /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c -DPHILOX_PRECOMPUTED -DXOSHIRO_PRECOMPUTED /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/experiments/experiment25_bench.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_basic_xoshiro256plus.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/xoshiro256plus.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_basic_philox.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_trapezoid_philox.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_trapezoid_split.c -o /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/experiments/results/experiment25/bin/experiment25_bench_precomputed -lm"
+  },
+  "binary_sha256": {
+    "inline": "366cba89d9d05eb28e6f015dd5fa63a946d48710a4253185ab4a2e741a4b859e",
+    "precomputed": "54cd660d905521050fc7766b31f0fdc4c84039a37902232dee0ed8d7bdd646cc"
+  },
+  "config": {
+    "experiment_id": "experiment25",
+    "output_dir": "experiments/results/experiment25",
+    "uniform_modes": [
+      "inline",
+      "precomputed"
+    ],
+    "configurations": [
+      {
+        "config_id": "classical_philox_fast_N128",
+        "variant": "classical_philox_fast",
+        "N": 128
+      },
+      {
+        "config_id": "trap1_N128_H1_T2",
+        "variant": "trapezoid_1call",
+        "N": 128,
+        "H": 1,
+        "T": 2
+      },
+      {
+        "config_id": "trap_split_N128_H1_T1+2_m8",
+        "variant": "trapezoid_split_1call",
+        "N": 128,
+        "H": 1,
+        "T": 2,
+        "M": 8
+      },
+      {
+        "config_id": "trap_split_N128_H1_T2_m0",
+        "variant": "trapezoid_split_1call",
+        "N": 128,
+        "H": 1,
+        "T": 2,
+        "M": 0
+      }
+    ],
+    "samples": 33554432,
+    "warmup": 100000,
+    "performance": {
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "repetitions": 3,
+      "cpu": 7,
+      "require_isolation": true,
+      "require_boost": 0,
+      "require_governor": "performance",
+      "require_max_khz": 3200000,
+      "shuffle_seed": 2026,
+      "estimated_process_s": 1.0
+    },
+    "check": {
+      "seeds": 5,
+      "blocks": 16777216,
+      "hist_samples": 1073741824,
+      "exact_bins": "experiments/results/experiment24/split_tail/bins_0p1.csv"
+    }
+  }
+}
