@@ -1,0 +1,23 @@
+experiment_id: experiment24
+output_dir: experiments/results/experiment24   # relative to the repository root
+
+# Experiment 24: where the clustered per-bin errors come from (illustration, exact, no sampling).
+# See experiments/EXPERIMENT_24_README.md. Nothing in c/ is changed: the tables are rebuilt in
+# Python with the same construction as c/ziggurat_trapezoid.c (checked against the C exporter).
+
+main_layers: 128          # N of the main table
+head_levels: 1            # H (recommended value; does not affect the tail)
+tail_layers: 8            # layers in the ONE tail refinement level (the C code would use N = 128)
+
+# Configurations checked entry by entry against the C exporter (python port == C tables).
+validate_against_c:
+  - [128, 0, 0]
+  - [128, 1, 1]
+  - [128, 1, 2]
+  - [8, 2, 2]
+
+# Reference configuration, built by the C code itself: the real one tail level with 128 layers.
+reference: [128, 1, 1]
+
+density_grid: {lo: 0.0, hi: 6.0, step: 0.0005}   # sigma; breakpoints are added exactly
+bin_width: 0.05                                   # sigma, for the per-bin error

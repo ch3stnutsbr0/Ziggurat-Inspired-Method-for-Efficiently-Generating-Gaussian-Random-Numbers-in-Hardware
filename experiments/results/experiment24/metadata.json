@@ -1,0 +1,127 @@
+{
+  "experiment_id": "experiment24",
+  "created_utc": "2026-11-19T19:08:14.480230+00:00",
+  "config": {
+    "experiment_id": "experiment24",
+    "output_dir": "experiments/results/experiment24",
+    "main_layers": 128,
+    "head_levels": 1,
+    "tail_layers": 8,
+    "validate_against_c": [
+      [
+        128,
+        0,
+        0
+      ],
+      [
+        128,
+        1,
+        1
+      ],
+      [
+        128,
+        1,
+        2
+      ],
+      [
+        8,
+        2,
+        2
+      ]
+    ],
+    "reference": [
+      128,
+      1,
+      1
+    ],
+    "density_grid": {
+      "lo": 0.0,
+      "hi": 6.0,
+      "step": 0.0005
+    },
+    "bin_width": 0.05
+  },
+  "method": "python port of build()/fit() in c/ziggurat_trapezoid.c, checked against the C exporter; exact mixture-of-trapezoids law; no sampling",
+  "random_numbers_generated": 0,
+  "python_vs_c_checks": [
+    {
+      "N": 128,
+      "H": 0,
+      "T": 0,
+      "entries": 128,
+      "max_abs_diff": {
+        "w": 2.220446049250313e-14,
+        "d": 1.9539925233402755e-14,
+        "a": 4.551914400963142e-15,
+        "x_lo": 0.0,
+        "x_hi": 0.0,
+        "weight": 0.0
+      }
+    },
+    {
+      "N": 128,
+      "H": 1,
+      "T": 1,
+      "entries": 382,
+      "max_abs_diff": {
+        "w": 2.5757174171303632e-14,
+        "d": 3.375077994860476e-14,
+        "a": 4.551914400963142e-15,
+        "x_lo": 0.0,
+        "x_hi": 0.0,
+        "weight": 0.0
+      }
+    },
+    {
+      "N": 128,
+      "H": 1,
+      "T": 2,
+      "entries": 509,
+      "max_abs_diff": {
+        "w": 3.108624468950438e-14,
+        "d": 4.618527782440651e-14,
+        "a": 4.6629367034256575e-15,
+        "x_lo": 0.0,
+        "x_hi": 0.0,
+        "weight": 0.0
+      }
+    },
+    {
+      "N": 8,
+      "H": 2,
+      "T": 2,
+      "entries": 36,
+      "max_abs_diff": {
+        "w": 1.7319479184152442e-14,
+        "d": 1.3322676295501878e-14,
+        "a": 4.718447854656915e-15,
+        "x_lo": 0.0,
+        "x_hi": 0.0,
+        "weight": 0.0
+      }
+    }
+  ],
+  "exporter_build_command": [
+    "gcc",
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-pedantic",
+    "-O2",
+    "-I",
+    "/home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c",
+    "/home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/experiments/experiment12_dump_tables.c",
+    "-o",
+    "/tmp/experiment24-t2ljrnyt/dump_tables",
+    "-lm"
+  ],
+  "sampler_source_sha256": "a8f3aa0ff2b4fe23984c4a37c4ce68f66f7d36faccb7ec8fe58072d98e8cff74",
+  "git_commit": "ff6bbbe916aed0df87dd788f9996a370cc9b9b6a",
+  "git_dirty": true,
+  "python": "3.10.12",
+  "configs": [
+    "N128_H1_T1_tail8",
+    "N128_H1_T1_tail128",
+    "N128_H1_T0"
+  ]
+}

@@ -1,0 +1,28 @@
+experiment_id: experiment24_split_tail
+output_dir: experiments/results/experiment24/split_tail   # relative to the repository root
+
+# Experiment 24, second part: exact validation of split tail refinement (no sampling).
+# See experiments/EXPERIMENT_24_README.md and reports/experiment24/report_split_tail.md.
+#   original  N=128 H1/T2    : band 127 -> one 128-band table; its band 127 -> a second (nested) table
+#   split     N=128 H1/T1+1  : band 126 -> its own table; band 127 -> one level          (4 tables)
+#   combined  N=128 H1/T1+2  : band 126 -> its own table; band 127 -> two nested levels (5 tables)
+# Nothing in c/ is changed. Tables are rebuilt by the Python port in experiments/experiment24.py, which is
+# checked against the C exporter first; the analysis is the one of Experiment 15 (experiments/experiment15.py).
+
+layers: 128
+head_levels: 1
+designs:                       # split_bands: main band -> size of its own refinement table
+  - {id: N128_H1_T1+1, split_bands: {126: 128}, tail_levels: 1}
+  - {id: N128_H1_T1+2, split_bands: {126: 128}, tail_levels: 2}
+  - {id: N128_H1_T1+2_m4, split_bands: {126: 4}, tail_levels: 2}     # size sweep of the band-126 table
+  - {id: N128_H1_T1+2_m8, split_bands: {126: 8}, tail_levels: 2}
+  - {id: N128_H1_T1+2_m16, split_bands: {126: 16}, tail_levels: 2}
+  - {id: N128_H1_T1+2_m32, split_bands: {126: 32}, tail_levels: 2}
+  - {id: N128_H1_T1+2_m64, split_bands: {126: 64}, tail_levels: 2}
+context: [[128, 1, 1]]         # extra configuration shown for context only (support and tail of T1)
+
+analysis_config: experiments/experiment15.yaml   # same quadrature, regions, KS grid, tail curve, budgets
+bin_width: 0.1                 # per-bin histograms, as in Experiment 15 (bins on |x|, 0 .. 8)
+bin_max: 8.0
+density_grid: {lo: 0.0, hi: 7.0, step: 0.0005}   # pointwise density error; every breakpoint is added
+check_against_experiment15: experiments/results/experiment15/exact_theory_all.csv
