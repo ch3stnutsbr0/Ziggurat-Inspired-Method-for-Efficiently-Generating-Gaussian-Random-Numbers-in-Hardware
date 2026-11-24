@@ -1,0 +1,14 @@
+experiment_id: experiment26
+output_dir: experiments/results/experiment26   # relative to the repository root
+
+# Experiment 26: histogram of real samples (no timing). The C samplers are run with Philox2x64-10 and
+# their output is counted in 0.1 bins; each bin is compared with the exact Gaussian count and with the
+# count the exact law of the design predicts (Experiment 24 part 2). See EXPERIMENT_26_README.md.
+configurations:
+  - {config_id: N128_H1_T2, variant: trapezoid_1call, N: 128, H: 1, T: 2}               # zt_gaussian_philox_1call
+  - {config_id: N128_H1_T1+1, variant: trapezoid_split, N: 128, H: 1, T: 1, M: 128}     # zts_gaussian_philox_1call
+seeds: [1, 2, 3, 4, 5]
+samples: 33554432                  # 2^25 per seed
+
+exact_bins: experiments/results/experiment24/split_tail/bins_0p1.csv   # p (design) and q (Gaussian) per |x| bin
+min_expected: 5                    # chi-square: bins from the first one with expected count < 5 are merged
