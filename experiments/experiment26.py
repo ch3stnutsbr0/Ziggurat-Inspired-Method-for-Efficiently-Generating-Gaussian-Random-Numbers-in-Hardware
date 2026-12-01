@@ -1,4 +1,4 @@
-"""Experiment 26: histogram of real samples from N=128 H1/T2 and H1/T1+1 (5 seeds x 2^25).
+"""Experiment 26: histogram of real samples from N=128 H1/T2, H1/T1+1 and Classical (5 seeds x 2^25).
 
     .venv/bin/python -B experiments/experiment26.py            # build, sample, analyse (about 10 s)
 
@@ -6,7 +6,8 @@ For each configuration and seed the C sampler is run, its output counted in 0.1 
 counts folded to |x|. Each |x| bin is compared with
   - the exact Gaussian count n q:  error = observed - n q, as a count and as a percentage of n q;
   - the count the exact law of the design predicts, n p (Experiment 24 part 2), so n (p - q) is the
-    part of the error that is systematic and the rest is sampling noise.
+    part of the error that is systematic and the rest is sampling noise. Classical Ziggurat is exact
+    (p = q), so all of its error is sampling noise.
 The 5 seeds are also pooled (5 x 2^25 samples).
 
 Output (experiments/results/experiment26/):
@@ -38,7 +39,8 @@ from scipy import stats  # noqa: E402
 from utils import load_config  # noqa: E402
 
 C = REPO / 'c'
-SOURCES = [REPO / 'experiments/experiment26_hist.c', C / 'ziggurat_trapezoid_split.c', C / 'ziggurat_trapezoid_philox.c']
+SOURCES = [REPO / 'experiments/experiment26_hist.c', C / 'ziggurat_trapezoid_split.c', C / 'ziggurat_trapezoid_philox.c',
+           C / 'ziggurat_basic_philox.c']
 GCC = ['gcc', '-std=c11', '-Wall', '-Wextra', '-pedantic', '-O2', '-I', str(C)]
 NB = 80                                         # |x| bins of 0.1 over [0, 8)
 
@@ -47,7 +49,13 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def exact_bins(path, config_id):
+def exact_bins(path, config_id, gaussian_law=False):
+    """p and q per |x| bin from Experiment 24. gaussian_law: the design is exact (Classical), so p = q
+    (q is the same for every row set; it is taken from the first configuration in the file)."""
+    if gaussian_law:
+        first = next(csv.DictReader(open(path)))['config']
+        p, q, zones, lo0 = exact_bins(path, first)
+        return q.copy(), q, ['classical'] * NB, lo0
     rows = [r for r in csv.DictReader(open(path)) if r['config'] == config_id]
     if len(rows) != NB:
         sys.exit(f'{path}: expected {NB} bins for {config_id}, found {len(rows)}')
@@ -141,7 +149,7 @@ def main():
     signed, bins, summaries = [], [], []
     n, me = cfg['samples'], cfg['min_expected']
     for c in cfg['configurations']:
-        p, q, zones, lo0 = exact_bins(REPO / cfg['exact_bins'], c['config_id'])
+        p, q, zones, lo0 = exact_bins(REPO / cfg['exact_bins'], c['config_id'], c.get('law') == 'gaussian')
         pooled, pooled_extra = np.zeros(NB, dtype=np.int64), dict(max_abs=0.0, sum=0.0, sumsq=0.0)
         for seed in cfg['seeds']:
             argv = [str(binary), '--variant', c['variant'], '--layers', str(c['N']), '--head', str(c['H']),

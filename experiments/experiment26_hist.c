@@ -3,8 +3,10 @@
  *   experiment26_hist --variant V --layers N --head H --tail T [--split M] --seed S --samples K
  *
  *   V = trapezoid_1call : zt_gaussian_philox_1call()  (c/ziggurat_trapezoid_philox.c), e.g. H1/T2
- *   V = trapezoid_split : zts_gaussian_philox_1call() (c/ziggurat_trapezoid_split.c), e.g. H1/T1+1
- *                         (T = 1, M = N: main strip N-2 refined by its own N-strip table)
+ *   V = trapezoid_split : zts_gaussian_philox_1call() (c/ziggurat_trapezoid_split.c), e.g. H1/T1+1, H1/T1+2
+ *                         (T = 1 or 2, M = N: main strip N-2 refined by its own N-strip table)
+ *   V = classical       : zb_gaussian_philox_fast() (c/ziggurat_basic_philox.c), Classical Ziggurat
+ *                         (exact exp()/log() tail; H, T and M are ignored)
  *
  * Counts signed x in bins of width 0.1 over [-8, 8) (160 bins) plus one underflow and one overflow
  * bin. Also returns the largest |x| and the sum and sum of squares. No raw samples are written.
@@ -35,16 +37,18 @@ int main(int argc, char **argv) {
         else if (!strcmp(k, "--samples")) samples = strtoull(v, NULL, 10);
         else { fprintf(stderr, "unknown option %s\n", k); return 2; }
     }
-    const int split = !strcmp(variant, "trapezoid_split");
-    if (!split && strcmp(variant, "trapezoid_1call")) { fprintf(stderr, "unknown variant %s\n", variant); return 2; }
-    if (split ? !zts_init_philox_1call(seed, n, h, t, m) : !zt_init_philox_1call(seed, n, h, t)) {
+    const int split = !strcmp(variant, "trapezoid_split"), classical = !strcmp(variant, "classical");
+    if (!split && !classical && strcmp(variant, "trapezoid_1call")) { fprintf(stderr, "unknown variant %s\n", variant); return 2; }
+    if (classical ? !zb_init_philox(seed, n)
+                  : split ? !zts_init_philox_1call(seed, n, h, t, m) : !zt_init_philox_1call(seed, n, h, t)) {
         fprintf(stderr, "bad configuration\n");
         return 2;
     }
     uint64_t hist[NB + 2] = {0};                     /* [0] underflow, [1..NB] bins, [NB+1] overflow */
     double maxabs = 0, sum = 0, sumsq = 0;
     for (uint64_t j = 0; j < samples; j++) {
-        const double x = split ? zts_gaussian_philox_1call() : zt_gaussian_philox_1call();
+        const double x = classical ? zb_gaussian_philox_fast()
+                       : split ? zts_gaussian_philox_1call() : zt_gaussian_philox_1call();
         const double b = floor((x + 8.0) * 10.0);
         hist[b < 0 ? 0 : b >= NB ? NB + 1 : (unsigned)b + 1]++;
         if (fabs(x) > maxabs) maxabs = fabs(x);

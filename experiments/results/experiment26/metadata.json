@@ -1,10 +1,10 @@
 {
   "experiment_id": "experiment26",
-  "created_utc": "2026-11-24T14:29:24+00:00",
-  "build_command": "gcc -std=c11 -Wall -Wextra -pedantic -O2 -I /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/experiments/experiment26_hist.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_trapezoid_split.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_trapezoid_philox.c -o /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/experiments/results/experiment26/bin/experiment26_hist -lm",
-  "binary_sha256": "72b1d9635662f321d2ec9499a840ad6581ef528f9a2e41ae847d15af07ed5f7a",
-  "git_commit": "a97bb690b387c33b46343fb9a13a979fc31c9867",
-  "git_dirty_files": 22,
+  "created_utc": "2026-12-01T18:44:55+00:00",
+  "build_command": "gcc -std=c11 -Wall -Wextra -pedantic -O2 -I /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/experiments/experiment26_hist.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_trapezoid_split.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_trapezoid_philox.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_basic_philox.c -o /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/experiments/results/experiment26/bin/experiment26_hist -lm",
+  "binary_sha256": "38e71d278495ecc6a0a5370db13d8d998cb282660de0601120ff878678434854",
+  "git_commit": "68576e32811b9960367aa12a40f3cff5785e358c",
+  "git_dirty_files": 42,
   "host": "joshuagt-desktop",
   "python": "3.10.12",
   "numpy": "2.2.6",
@@ -26,6 +26,22 @@
         "H": 1,
         "T": 1,
         "M": 128
+      },
+      {
+        "config_id": "N128_H1_T1+2",
+        "variant": "trapezoid_split",
+        "N": 128,
+        "H": 1,
+        "T": 2,
+        "M": 128
+      },
+      {
+        "config_id": "N128_Classical",
+        "variant": "classical",
+        "N": 128,
+        "H": 0,
+        "T": 0,
+        "law": "gaussian"
       }
     ],
     "seeds": [

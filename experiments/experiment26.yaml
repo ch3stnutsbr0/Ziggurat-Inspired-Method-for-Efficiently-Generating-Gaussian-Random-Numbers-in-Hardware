@@ -7,6 +7,8 @@ output_dir: experiments/results/experiment26   # relative to the repository root
 configurations:
   - {config_id: N128_H1_T2, variant: trapezoid_1call, N: 128, H: 1, T: 2}               # zt_gaussian_philox_1call
   - {config_id: N128_H1_T1+1, variant: trapezoid_split, N: 128, H: 1, T: 1, M: 128}     # zts_gaussian_philox_1call
+  - {config_id: N128_H1_T1+2, variant: trapezoid_split, N: 128, H: 1, T: 2, M: 128}     # zts_gaussian_philox_1call, T2 + band-126 table
+  - {config_id: N128_Classical, variant: classical, N: 128, H: 0, T: 0, law: gaussian}    # zb_gaussian_philox_fast, exact law
 seeds: [1, 2, 3, 4, 5]
 samples: 33554432                  # 2^25 per seed
 

@@ -1,4 +1,4 @@
-# Experiment 26: histogram of real samples, N = 128 H1/T2 against H1/T1+1
+# Experiment 26: histogram of real samples, N = 128 H1/T2 against H1/T1+1 (with H1/T1+2 and Classical Ziggurat)
 
 Experiments 15 and 24 judged the designs by their exact output distribution. This experiment runs
 the real C samplers: 5 seeds × 2^25 samples of each design. Their output is counted in 0.1 bins of
@@ -45,6 +45,14 @@ Each error is also split into two parts:
 
 - **Section 6 shows the per-bin histograms in the format of Experiment 24 part 2,** drawn from the
   real samples (Figures 6–9).
+- **Section 7 adds Classical Ziggurat (N = 128) as an exact reference,** with the same 5 seeds and the
+  same Philox2x64-10. Its per-bin error looks like the Trapezoid designs' error: all three are
+  mostly sampling noise at 2^25. Classical has no systematic part, keeps the Gaussian tail beyond
+  5.2σ, and passes every chi-square test (p = 0.68 – 0.97 per seed, 0.93 pooled).
+- **Section 8 adds H1/T1+2** (T2 plus a 128-band table for main band 126). It has the smallest
+  systematic error of the three Trapezoid designs (108 samples per 2^25). Its shoulder bins are
+  within noise, and its tail is T2's (support 6.10σ, 4–11 samples beyond 5.2σ per seed). It passes
+  every chi-square test, pooled p = 0.96. In this run it can't be told apart from Classical.
 
 ## Setup
 
@@ -268,6 +276,157 @@ figure for the shoulder.
   - Bins with fewer than 5 expected samples are left out of |z|: there, one sample in a bin that
     expects 0.05 gives z = 4.2, which means nothing.
 
+## 7. Classical Ziggurat as an exact reference
+
+Classical Ziggurat with N = 128 was run in the same way, as a reference for the error an exact
+sampler shows.
+
+- **Sampler:** `zb_gaussian_philox_fast()` (`c/ziggurat_basic_philox.c`, unchanged). This is the
+  Marsaglia–Tsang layout with an exact `exp()` edge test and an exact exponential tail.
+- **Seeds, PRNG and samples:** seeds 1–5 and Philox2x64-10, keyed by SplitMix64(seed), as for the
+  Trapezoid designs, with 2^25 samples per seed.
+- **Exact law:** the Gaussian itself (p = q), so every deviation is sampling noise.
+
+**Not paired with the Trapezoid designs.** Classical uses one Philox block per attempt and
+extra blocks for rejections and the tail. From the first rejection on, its samples come from shifted
+blocks and map them to x in a different way. Its per-bin errors are therefore uncorrelated with T2's
+(correlation −0.07 to +0.12), while T1+1's follow T2's (0.73 – 0.94). The comparison is between three
+independent noise draws, not paired samples.
+
+| Per 2^25 samples (one seed) | H1/T2 | H1/T1+1 | Classical |
+|---|---|---|---|
+| Chi-square against the Gaussian, 5 seeds | p = 0.16 – 0.72 | p = 0.12 – 0.69 | p = 0.68 – 0.97 |
+| Chi-square against the Gaussian, 5 seeds pooled | p = 0.66 | **p = 0.0075** | p = 0.93 |
+| Samples in the wrong bin, observed | 9,580 – 13,449 | 9,081 – 12,694 | 8,925 – 10,929 |
+| … of which systematic | 248 | 120 | **0** |
+| … expected from sampling noise alone | 11,301 | 11,301 | 11,301 |
+| Samples beyond 5.2σ (Gaussian: 6.7) | 11, 5, 6, 4, 6 | **0, 0, 0, 0, 0** | 7, 11, 4, 5, 7 |
+| Largest \|x\| | 5.60 – 5.83 | 5.15 – 5.19 | 5.48 – 5.76 |
+| Largest \|z\| per seed, \|x\| bins with ≥ 5 expected | 2.0 – 3.0 | 2.0 – 2.5 | 1.9 – 2.8 |
+| Largest \|z\|, 5 seeds pooled | 2.85 (bin 3.1, shoulder) | **3.78 (bin 4.9, cut-off)** | 2.13 (bin 3.4) |
+| Signed bins over 1%, pooled (bins with ≥ 1 expected) | 37 of 112 | 32 of 106 | 28 of 112 |
+
+Full per-seed values: `tables/classical_comparison.md`.
+
+- **An exact sampler shows the same kind of picture.**
+  - At 2^25, Classical's per-bin errors are as large as the Trapezoid designs': about ±0.1% at 1σ,
+    ±1% at 3.5σ, and tens of percent beyond 4.5σ (Figures 10–12).
+  - Bars beyond ±1% in the tail are about as common for Classical (28 bins, against 37 and 32). They
+    come from noise, not from the design.
+- **What Classical does not show is what separates the designs:**
+  - **No shoulder error.** Pooled, Classical's 3.1–3.4σ bins are +0.17% to −1.14% with |z| ≤ 2.13,
+    centred on zero. T2's pooled errors there follow its black exact-law step.
+  - **No cut-off.** Classical gives 4–11 samples beyond 5.2σ per seed (34 pooled, Gaussian 33.4). It
+    matches T2 (32 pooled), where T1+1 gives none.
+- **Misplaced samples, pooled:** 18,147 (T2), 19,237 (T1+1) and 18,624 (Classical).
+  - Pure noise gives 25,271 ± 3,700 (simulated multinomial, 2.5–97.5% range 18,500 – 33,900).
+  - All three are at the low end of that range. T2 and T1+1 are one draw between them, because
+    their streams are paired; Classical is a second, independent draw.
+- **Classical's p-values are higher on every seed** (0.68 – 0.97 against 0.12 – 0.72). This is chance
+  in its independent stream, not evidence that the Trapezoid designs are worse: both Trapezoid
+  designs also fit their own exact laws.
+
+![Per-bin error, log scale, with Classical](figures/fig10_classical_bin_error_symlog.png)
+
+*Figure 10. Per-bin error of the real samples, signed, log scale, 5 seeds pooled, in the format of
+Experiment 24 part 2, Figure 2. Classical has no support limit and no systematic step (its exact law
+is the Gaussian).*
+
+![Per-bin error, linear scale, with Classical](figures/fig11_classical_bin_error_linear.png)
+
+*Figure 11. The same on a linear ±2% scale (Experiment 24 part 2, Figure 3). Beyond about 6σ,
+Classical's bars are −100% (clipped at −2%): an exact sampler expects fewer than 0.1 samples per bin there and draws
+none.*
+
+![Per-bin error in samples, with Classical](figures/fig12_classical_bin_error_count.png)
+
+*Figure 12. Observed − Gaussian count per signed bin, symlog scale, 5 seeds pooled.*
+
+![Per-bin error by seed, with Classical](figures/fig13_classical_bin_error_by_seed.png)
+
+*Figure 13. Every seed on its own (2^25 samples), linear ±2% scale. Columns: H1/T2, H1/T1+1,
+Classical.*
+
+![Tests and misplaced samples, with Classical](figures/fig14_classical_tests_and_misplaced.png)
+
+*Figure 14. Left: chi-square p-value against N(0,1) per seed and pooled. Right: misplaced samples
+per seed, with the systematic part (black) and the noise-only expectation (dashed).*
+
+## 8. H1/T1+2: T2 with a table for band 126
+
+H1/T1+2 was run as a fourth design: T2's two-level tail, plus main band 126 refined by its own
+128-band table. This is the design Experiment 24 part 2 recommended and Experiment 25 timed.
+
+- **Sampler:** `zts_gaussian_philox_1call()` with T = 2, M = 128 (`c/ziggurat_trapezoid_split.c`).
+  Exact law: `N128_H1_T1+2` in `bins_0p1.csv`.
+- **Paired with T2.** It reads the same Philox block as T2 for each sample, and it differs from T2
+  only when the sample falls in band 126. Its per-bin errors therefore follow T2's (correlation
+  0.92 – 0.98 per seed), and its tail counts are identical to T2's. Differences between the two in
+  the shoulder come from the design, not from a different noise draw.
+
+| Per 2^25 samples (one seed) | H1/T2 | H1/T1+1 | **H1/T1+2** | Classical |
+|---|---|---|---|---|
+| Chi-square against the Gaussian, 5 seeds | p = 0.16 – 0.72 | p = 0.12 – 0.69 | **p = 0.17 – 0.86** | p = 0.68 – 0.97 |
+| Chi-square against the Gaussian, 5 seeds pooled | p = 0.66 | **p = 0.0075** | **p = 0.96** | p = 0.93 |
+| Chi-square against its own law, pooled | p = 0.91 | p = 0.97 | p = 0.98 | p = 0.93 |
+| Samples in the wrong bin, observed | 9,580 – 13,449 | 9,081 – 12,694 | 9,324 – 13,564 | 8,925 – 10,929 |
+| … of which systematic | 248 | 120 | **108** | 0 |
+| Largest systematic error in the shoulder (exact law) | +1.43%, bin 3.3 | +0.36%, bin 3.1 | +0.36%, bin 3.1 | 0 |
+| Samples beyond 5.2σ (Gaussian: 6.7) | 11, 5, 6, 4, 6 | **0, 0, 0, 0, 0** | 11, 5, 6, 4, 6 | 7, 11, 4, 5, 7 |
+| Support | 6.10σ | 5.21σ | 6.10σ | unbounded |
+| Largest \|z\|, 5 seeds pooled, \|x\| bins | 2.85 (bin 3.1) | 3.78 (bin 4.9) | **2.01 (bin 4.1)** | 2.13 (bin 3.4) |
+| Largest \|z\|, 5 seeds pooled, signed bins | 3.26 | 3.29 | **2.45** | 2.92 |
+
+Full per-seed values: `tables/all_designs_comparison.md`.
+
+**The shoulder, 5 seeds pooled (5 × 2^25 samples), |x| bins:**
+
+| Bin | H1/T2 error | systematic | z | H1/T1+2 error | systematic | z |
+|---|---:|---:|---:|---:|---:|---:|
+| 3.0 – 3.1 | −182 (−0.14%) | −73 | −0.51 | −73 (−0.06%) | −73 | −0.20 |
+| 3.1 – 3.2 | +873 (+0.93%) | +335 | **+2.85** | +527 (+0.56%) | +335 | +1.72 |
+| 3.2 – 3.3 | −151 (−0.22%) | −396 | −0.58 | −251 (−0.37%) | −164 | −0.96 |
+| 3.3 – 3.4 | +310 (+0.63%) | +702 | +1.40 | −25 (−0.05%) | 0 | −0.11 |
+| 3.4 – 3.5 | −419 (−1.20%) | −470 | **−2.24** | +76 (+0.22%) | 0 | +0.41 |
+
+- **The table for band 126 removes T2's shoulder error.** In the bins at 3.3–3.5σ, T2's exact law
+  predicts +702 and −470 samples; T1+2's predicts none. On the same random blocks, T1+2's observed
+  errors there are −25 and +76 (|z| ≤ 0.41), against T2's +310 and −419.
+- **What is left is the part the table does not change.** Both exact laws put +335 systematic
+  samples in bin 3.1–3.2 and −73 in bin 3.0–3.1. In bin 3.1–3.2 the observed error falls from +873
+  to +527, but the systematic part is the same: the difference is noise, from band-126 samples that
+  T1+2 places differently.
+- **T1+2 keeps T2's tail.** It has the same 6.10σ support and the same samples beyond 4σ as T2,
+  so it has none of T1+1's cut-off. Its pooled chi-square p is 0.96, against 0.0075 for T1+1.
+- **At 2^25 per seed, T1+2 can't be told apart from Classical.** Every chi-square test passes, its
+  pooled p-value and largest |z| are as good as Classical's, and its misplaced counts are those of
+  sampling noise. Its 108 systematic samples per 2^25 are
+  1% of the 11,301 that noise alone produces.
+
+![Per-bin error, log scale, four designs](figures/fig15_all_bin_error_symlog.png)
+
+*Figure 15. Per-bin error of the real samples, signed, log scale, 5 seeds pooled (Experiment 24
+part 2, Figure 2 format). Rows: H1/T2, H1/T1+1, H1/T1+2, Classical.*
+
+![Per-bin error, linear scale, four designs](figures/fig16_all_bin_error_linear.png)
+
+*Figure 16. The same on a linear ±2% scale (Experiment 24 part 2, Figure 3 format). The black step
+of H1/T1+2 has no ±1.4% shoulder; only the +0.36% step at 3.1σ remains.*
+
+![Per-bin error in samples, four designs](figures/fig17_all_bin_error_count.png)
+
+*Figure 17. Observed − Gaussian count per signed bin, symlog scale, 5 seeds pooled.*
+
+![Per-bin error by seed, four designs](figures/fig18_all_bin_error_by_seed.png)
+
+*Figure 18. Every seed on its own (2^25 samples), linear ±2% scale. Columns: H1/T2, H1/T1+1,
+H1/T1+2, Classical.*
+
+![Tests and misplaced samples, four designs](figures/fig19_all_tests_and_misplaced.png)
+
+*Figure 19. Left: chi-square p-value against N(0,1) per seed and pooled. Right: misplaced samples
+per seed, with the systematic part (black) and the noise-only expectation (dashed).*
+
 ## Conclusions
 
 - **In real samples at 2^25, both designs look Gaussian.** About 11,300 of the 33.5 million samples
@@ -278,12 +437,17 @@ figure for the shoulder.
 - **H1/T1+1 trades that for a visible cut-off.** It produces nothing beyond 5.19σ, where a Gaussian
   produces about 7 samples per 2^25. After 5 × 2^25 samples, the cut-off fails a chi-square test that
   T2 still passes.
-- **H1/T1+2,** which Experiment 24 found better than both (support 6.10σ, shoulder error 0.36%),
-  keeps T1+1's clean shoulder without the cut-off. It was not part of this run.
+- **H1/T1+2 combines the good parts of both (section 8).** It has T1+1's clean shoulder and T2's
+  6.10σ tail. With 108 systematic samples per 2^25 and pooled chi-square p = 0.96, it is the most
+  accurate Trapezoid design here, and the real samples confirm Experiment 24's ranking.
+- **Against Classical Ziggurat, an exact sampler, the noise looks the same** at 2^25 samples per seed.
+  Only two features in the real samples come from a Trapezoid design: T2's small shoulder error,
+  seen only when the seeds are pooled, and T1+1's cut-off at 5.21σ. H1/T1+2 has neither, and
+  neither it nor H1/T2 can be told apart from Classical in this run.
 
 ## Limits
 
-- **Two designs, five seeds, 2^25 samples each.** At this size the systematic errors are near or below
+- **Four designs, five seeds, 2^25 samples each.** At this size the systematic errors are near or below
   the noise, so the per-seed results mainly show that, and the conclusions about the shoulder rest on
   the pooled run.
 - **0.1 bins of |x|.** A test with finer bins, or on the sign, would see other parts of the error.
@@ -296,14 +460,15 @@ figure for the shoulder.
   - `experiments/experiment26.py`, `experiments/experiment26.yaml`
   - `experiments/experiment26_hist.c`
   - `experiments/EXPERIMENT_26_README.md`
-- **Samplers:** `c/ziggurat_trapezoid_philox.c` (H1/T2) and `c/ziggurat_trapezoid_split.c` (H1/T1+1),
-  both unchanged.
+- **Samplers:** `c/ziggurat_trapezoid_philox.c` (H1/T2), `c/ziggurat_trapezoid_split.c` (H1/T1+1 with
+  M = 128, T = 1; H1/T1+2 with M = 128, T = 2) and `c/ziggurat_basic_philox.c` (Classical), all
+  unchanged.
 - **Results, in `experiments/results/experiment26/`:**
   - `hist_signed.csv`
   - `bins_abs.csv`
   - `summary.csv`
   - `metadata.json`
   - `config.yaml`
-- **Figures and tables:** `reports/experiment26/analysis/plot_experiment26.py` writes Figures 1–9
-  (Figures 6–9 in the format of Experiment 24 part 2) and the tables, into
+- **Figures and tables:** `reports/experiment26/analysis/plot_experiment26.py` writes Figures 1–19
+  (Figures 6–18 in the format of Experiment 24 part 2; 10–14 with Classical; 15–19 with H1/T1+2) and the tables, into
   `reports/experiment26/figures/` and `reports/experiment26/tables/`.

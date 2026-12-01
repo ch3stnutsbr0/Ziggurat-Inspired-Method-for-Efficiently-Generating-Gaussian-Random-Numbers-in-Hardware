@@ -1,4 +1,4 @@
-# Experiment 26: histogram of real samples, N = 128 H1/T2 against H1/T1+1
+# Experiment 26: histogram of real samples, N = 128 H1/T2 against H1/T1+1, H1/T1+2 and Classical
 
 Experiments 15 and 24 computed the exact output distribution of each design. This experiment runs
 the real C samplers instead, counts their output in 0.1 bins of |x|, and compares each bin with the
@@ -9,8 +9,11 @@ the part the design causes (from the exact law) and the part that is sampling no
 |---|---|---|
 | H1/T2 | `zt_gaussian_philox_1call()` (`c/ziggurat_trapezoid_philox.c`, unchanged) | main, head, tail level 1, tail level 2 |
 | H1/T1+1 | `zts_gaussian_philox_1call()` (`c/ziggurat_trapezoid_split.c`), T = 1, M = 128 | main, head, tail level 1, a 128-band table for main band 126 |
+| H1/T1+2 | `zts_gaussian_philox_1call()` (`c/ziggurat_trapezoid_split.c`), T = 2, M = 128 | T2's tables plus a 128-band table for main band 126 |
+| Classical | `zb_gaussian_philox_fast()` (`c/ziggurat_basic_philox.c`, unchanged), exact reference (law = Gaussian) | 128 layers, exact exp() edge test and exponential tail |
 
-- 5 seeds (1–5) × 2^25 samples per design; one Philox2x64-10 block per sample.
+- 5 seeds (1–5) × 2^25 samples per design, Philox2x64-10 keyed by SplitMix64(seed); one block per
+  sample for the Trapezoid designs, one per attempt (plus tail retries) for Classical.
 - No timing, so the machine does not need an isolated CPU. The whole run takes about 15 s.
 - The exact laws come from `experiments/results/experiment24/split_tail/bins_0p1.csv`.
 
