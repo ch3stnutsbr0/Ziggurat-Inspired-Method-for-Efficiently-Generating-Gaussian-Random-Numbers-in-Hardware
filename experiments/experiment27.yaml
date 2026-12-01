@@ -1,0 +1,29 @@
+experiment_id: experiment27
+output_dir: experiments/results/experiment27   # relative to the repository root
+
+# Experiment 27: goodness of fit of the real samplers (no timing), split-strip tail options against
+# the nested tail, N = 8 .. 256. See EXPERIMENT_27_README.md.
+#   Naming H/T<S>+<T>: S main strips (N-2, N-3, ...) each get their own table of split_m strips, and
+#   the tail has T nested levels. S = 0 is the old nested design H/T<T>.
+layers: [8, 16, 32, 64, 128, 256]
+head: 1
+designs:
+  - {id: T1,   tail: 1, nsplit: 0}      # old method, zt_gaussian_philox_1call
+  - {id: T2,   tail: 2, nsplit: 0}
+  - {id: T3,   tail: 3, nsplit: 0}
+  - {id: T4,   tail: 4, nsplit: 0}
+  - {id: T1+1, tail: 1, nsplit: 1}      # split strip N-2, zts_gaussian_philox_1call
+  - {id: T1+2, tail: 2, nsplit: 1}      # Option B of the paper outline
+  - {id: T2+2, tail: 2, nsplit: 2}      # split strips N-2 and N-3, zms_gaussian_philox_1call (new)
+split_m: N                              # size of each split table: N (as Experiments 24-26) or a power of two <= N
+seeds: [1, 2, 3, 4, 5]
+samples: 33554432                       # 2^25 per seed
+workers: 7                              # parallel processes (no timing); each needs about 1.5 GB of memory
+
+check_blocks: 4194304                   # random blocks per seed for the C checks (2 seeds)
+min_expected: 5                         # 0.1-bin chi-square (Experiment 26 style): tail merged from expected count < 5
+alpha: 0.05
+chi_square:                             # the four tests of Experiments 13 and 20 (experiments/validation.py)
+  bins: 100                             # interior bins over the range; two unbounded tail bins are added
+  range: [-5.0, 5.0]
+  minimum_expected_count: 5

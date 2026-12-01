@@ -1,0 +1,92 @@
+{
+  "experiment_id": "experiment27",
+  "created_utc": "2026-12-01T21:49:29+00:00",
+  "build_command": "gcc -std=c11 -Wall -Wextra -pedantic -O2 -I /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/experiments/experiment27_hist.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_trapezoid_split.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_trapezoid_multisplit.c /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/c/ziggurat_trapezoid_philox.c -o /home/newuser/projects/Ziggurat-Inspired-Method-for-Efficiently-Generating-Gaussian-Random-Numbers-in-Hardware/experiments/results/experiment27/bin/experiment27_hist -lm",
+  "binary_sha256": "09427b27cde4e1a5c13d8825916e3fdfe2fc6669822f0c6984fc9740986029f6",
+  "git_commit": "9740c53509be1d4abe65d64464ac00eb3603210f",
+  "git_dirty_files": 28,
+  "host": "joshuagt-desktop",
+  "python": "3.10.12",
+  "numpy": "2.2.6",
+  "prng": "Philox2x64-10, key = SplitMix64(seed), one block per sample",
+  "config": {
+    "experiment_id": "experiment27",
+    "output_dir": "experiments/results/experiment27",
+    "layers": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "head": 1,
+    "designs": [
+      {
+        "id": "T1",
+        "tail": 1,
+        "nsplit": 0
+      },
+      {
+        "id": "T2",
+        "tail": 2,
+        "nsplit": 0
+      },
+      {
+        "id": "T3",
+        "tail": 3,
+        "nsplit": 0
+      },
+      {
+        "id": "T4",
+        "tail": 4,
+        "nsplit": 0
+      },
+      {
+        "id": "T1+1",
+        "tail": 1,
+        "nsplit": 1
+      },
+      {
+        "id": "T1+2",
+        "tail": 2,
+        "nsplit": 1
+      },
+      {
+        "id": "T2+2",
+        "tail": 2,
+        "nsplit": 2
+      }
+    ],
+    "split_m": "N",
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "samples": 33554432,
+    "workers": 7,
+    "check_blocks": 4194304,
+    "min_expected": 5,
+    "alpha": 0.05,
+    "chi_square": {
+      "bins": 100,
+      "range": [
+        -5.0,
+        5.0
+      ],
+      "minimum_expected_count": 5
+    }
+  },
+  "overall": {
+    "chi2_own_rejected": 20,
+    "ks_own_rejected": 5,
+    "cvm_own_rejected": 4,
+    "ad_own_rejected": 4,
+    "own_tests_per_test": 210,
+    "expected_rejections_per_test": 10.5,
+    "beyond_support_samples": 0
+  }
+}
