@@ -17,3 +17,6 @@ __pycache__/
 /c/test_prng_selection
 /c/test_uniform_buffer
 /experiments/results/linux_ryzen2700x/
+
+# Paper drafts (kept local)
+paper/
